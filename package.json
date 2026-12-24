@@ -1,0 +1,1 @@
+{"description":"Backend cloud PUN untuk kontrol aplikasi AI Agent Coder: auth user, limit user free, proxy AI, dan panel admin.","engines":{"node":">=18"},"main":"server.js","name":"pun-cloud-server","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
