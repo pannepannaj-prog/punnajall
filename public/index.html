@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>PUN Cloud Admin</title>
+<style>
+  :root{
+    --bg:#070b16; --panel:rgba(255,255,255,.055); --panel2:rgba(255,255,255,.09);
+    --stroke:rgba(255,255,255,.13); --text:#eef2ff; --muted:#9aa7c7;
+    --accent:#2ee6c8; --accent2:#7c8cff; --danger:#ff6b81; --warn:#ffc857; --ok:#3ddc97;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(700px 420px at 12% -8%, rgba(46,230,200,.20), transparent 60%),
+      radial-gradient(760px 480px at 105% 8%, rgba(124,140,255,.22), transparent 60%),
+      linear-gradient(160deg,#0a1122,#070b16 55%,#0b0a1e);
+    padding:18px 14px 42px;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;margin:6px 2px 18px}
+  .logo{
+    width:54px;height:54px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;
+    background:linear-gradient(145deg,rgba(46,230,200,.28),rgba(124,140,255,.30));
+    border:1px solid var(--stroke);font-size:28px;
+  }
+  h1{font-size:22px;margin:0}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.45}
+  .card{
+    background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);
+    padding:18px;margin:0 0 16px;backdrop-filter:blur(14px);
+    box-shadow:0 18px 44px rgba(0,0,0,.35);
+  }
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  input,select{
+    width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--stroke);
+    background:rgba(0,0,0,.28);color:var(--text);font-size:15px;outline:none;
+  }
+  input:focus,select:focus{border-color:var(--accent)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 150px}
+  button{
+    border:1px solid var(--stroke);background:var(--panel2);color:var(--text);
+    padding:12px 16px;border-radius:12px;font-size:15px;font-weight:650;cursor:pointer;
+  }
+  button:active{transform:scale(.98)}
+  button:disabled{opacity:.55;cursor:wait}
+  .primary{
+    background:linear-gradient(120deg,var(--accent),var(--accent2));color:#04121c;border:none;
+  }
+  .danger{background:rgba(255,107,129,.16);border-color:rgba(255,107,129,.45);color:#ffd7dd}
+  .small{padding:9px 12px;font-size:13px;border-radius:10px}
+  .msg{display:none;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin:14px 0 0;white-space:pre-wrap;word-break:break-word}
+  .msg.show{display:block}
+  .msg.err{background:rgba(255,107,129,.14);border:1px solid rgba(255,107,129,.45)}
+  .msg.ok{background:rgba(61,220,151,.13);border:1px solid rgba(61,220,151,.45)}
+  .msg.info{background:rgba(124,140,255,.14);border:1px solid rgba(124,140,255,.45)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .stat{background:rgba(0,0,0,.24);border:1px solid var(--stroke);border-radius:14px;padding:14px}
+  .stat .num{font-size:26px;font-weight:800}
+  .stat .cap{color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+  .user{
+    border:1px solid var(--stroke);border-radius:14px;padding:14px;margin:0 0 12px;
+    background:rgba(0,0,0,.20);
+  }
+  .user .top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .user .name{font-weight:750;font-size:16px;word-break:break-all}
+  .badge{font-size:11px;font-weight:750;padding:4px 9px;border-radius:999px;border:1px solid var(--stroke);color:var(--muted)}
+  .badge.premium{color:#ffe9a8;border-color:rgba(255,200,87,.55);background:rgba(255,200,87,.12)}
+  .badge.banned{color:#ffd7dd;border-color:rgba(255,107,129,.55);background:rgba(255,107,129,.12)}
+  .user .meta{color:var(--muted);font-size:13px;line-height:1.55;margin-top:7px}
+  .user .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  @media (max-width:560px){.user .grid{grid-template-columns:1fr}}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .toolbar .grow{flex:1 1 200px}
+  .hidden{display:none !important}
+  .foot{color:var(--muted);font-size:12px;line-height:1.6;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">☁️</div>
+    <div>
+      <h1>PUN Cloud Admin</h1>
+      <div class="sub">Kontrol aplikasi AI Agent Coder: user, plan, dan limit user free.</div>
+    </div>
+  </header>
+
+  <!-- LOGIN -->
+  <section class="card" id="loginCard">
+    <h2>Login Admin</h2>
+    <p class="hint">Isi URL server cloud kamu, lalu login. Password tidak disimpan di aplikasi; yang disimpan hanya URL server dan token sesi setelah login berhasil.</p>
+    <label for="serverUrl">URL server</label>
+    <input id="serverUrl" type="url" inputmode="url" autocomplete="off"
+      placeholder="https://cloud.contoh.com" />
+    <label for="adminUsername">Username admin</label>
+    <input id="adminUsername" type="text" autocomplete="username" value="punnkocak" />
+    <label for="adminPassword">Password admin</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" placeholder="Password admin server kamu" />
+    <div style="height:16px"></div>
+    <div class="row">
+      <button id="testBtn" type="button">Tes Koneksi</button>
+      <button id="loginBtn" type="button" class="primary">Login</button>
+    </div>
+    <div class="msg" id="loginMsg" role="status"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="hidden">
+    <section class="card">
+      <div class="toolbar">
+        <div class="grow">
+          <h2>Dashboard</h2>
+          <p class="hint" id="serverInfo" style="margin:0"></p>
+        </div>
+        <button id="refreshBtn" type="button" class="small">Muat Ulang</button>
+        <button id="logoutBtn" type="button" class="small danger">Logout</button>
+      </div>
+      <div style="height:14px"></div>
+      <div class="stats">
+        <div class="stat"><div class="num" id="stTotal">–</div><div class="cap">Total user</div></div>
+        <div class="stat"><div class="num" id="stFree">–</div><div class="cap">User free</div></div>
+        <div class="stat"><div class="num" id="stPremium">–</div><div class="cap">User premium</div></div>
+        <div class="stat"><div class="num" id="stAi">–</div><div class="cap">Pemakaian AI hari ini</div></div>
+        <div class="stat"><div class="num" id="stBanned">–</div><div class="cap">User diblokir</div></div>
+      </div>
+      <div class="msg" id="dashMsg" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>Limit User Free</h2>
+      <p class="hint">Berlaku untuk semua user free yang tidak punya limit khusus. Kuota AI reset setiap hari (Asia/Jakarta).</p>
+      <div class="row">
+        <div>
+          <label for="limAi">AI per hari</label>
+          <input id="limAi" type="number" min="0" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="limStorage">Storage (MB)</label>
+          <input id="limStorage" type="number" min="1" step="1" inputmode="numeric" />
+        </div>
+        <div>
+          <label for="limProjects">Maks proyek</label>
+          <input id="limProjects" type="number" min="0" step="1" inputmode="numeric" />
+        </div>
+      </div>
+      <div style="height:14px"></div>
+      <button id="saveLimitBtn" type="button" class="primary" style="width:100%">Simpan Limit Free</button>
+      <div class="msg" id="limitMsg" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>User</h2>
+      <p class="hint">Ubah plan, beri limit AI khusus per user (kosongkan untuk ikut limit global/premium), blokir, atau reset pemakaian hari ini.</p>
+      <div class="toolbar">
+        <input id="searchUser" class="grow" type="search" placeholder="Cari username…" autocomplete="off" />
+        <button id="searchBtn" type="button" class="small">Cari</button>
+      </div>
+      <div style="height:14px"></div>
+      <div id="userList"></div>
+      <div class="msg" id="userMsg" role="status"></div>
+    </section>
+  </div>
+
+  <p class="foot">PUN Cloud Admin • Limit free benar-benar terpaksa setelah aplikasi user diarahkan login dan memakai AI lewat server ini.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LS_URL = 'pun_cloud_server_url';
+  var LS_TOKEN = 'pun_cloud_admin_token';
+  var state = { token: '', users: [] };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function showMsg(id, text, kind) {
+    var el = $(id);
+    el.textContent = text || '';
+    el.className = 'msg' + (text ? ' show ' + (kind || 'info') : '');
+  }
+  function serverBase() {
+    var raw = $('serverUrl').value.trim().replace(/\/+$/, '');
+    return raw;
+  }
+  /* Penyimpanan: di APK memakai jembatan native (SharedPreferences)
+     karena localStorage origin file:// tidak selalu persisten di WebView;
+     di panel web memakai localStorage browser. */
+  var storage = {
+    get: function (key) {
+      try {
+        if (window.PunCloudStorage) return window.PunCloudStorage.getItem(key) || '';
+      } catch (e) {}
+      try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+    },
+    set: function (key, value) {
+      try {
+        if (window.PunCloudStorage) { window.PunCloudStorage.setItem(key, value); return; }
+      } catch (e) {}
+      try { localStorage.setItem(key, value); } catch (e) {}
+    },
+    remove: function (key) {
+      try {
+        if (window.PunCloudStorage) { window.PunCloudStorage.removeItem(key); return; }
+      } catch (e) {}
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+  };
+  function saveServerUrl() {
+    storage.set(LS_URL, serverBase());
+  }
+  function networkErrorMessage(err) {
+    if (err && err.name === 'AbortError') {
+      return 'Server terlalu lama merespons (timeout). Periksa URL server dan koneksi internet, lalu coba lagi.';
+    }
+    return 'Tidak bisa menghubungi server. Kemungkinan server belum di-deploy, URL salah, atau tidak ada internet. ' +
+      'Periksa URL server (contoh: https://cloud.contoh.com), lalu Tes Koneksi lagi.';
+  }
+  function api(path, options) {
+    options = options || {};
+    var base = serverBase();
+    if (!base) {
+      return Promise.reject(new Error('URL server masih kosong. Isi dulu URL server cloud kamu, contoh: https://cloud.contoh.com'));
+    }
+    if (!/^https?:\/\//i.test(base)) {
+      return Promise.reject(new Error('URL server harus diawali http:// atau https://, contoh: https://cloud.contoh.com'));
+    }
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    var headers = { 'Content-Type': 'application/json' };
+    if (options.auth && state.token) headers.Authorization = 'Bearer ' + state.token;
+    return fetch(base + path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (text) {
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!res.ok) {
+          var message = (data && data.error) || ('Server membalas error ' + res.status + '.');
+          var err = new Error(message);
+          err.status = res.status;
+          throw err;
+        }
+        if (!data) throw new Error('Balasan server tidak bisa dibaca. Pastikan URL menunjuk ke PUN Cloud Server.');
+        return data;
+      });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw new Error(networkErrorMessage(err));
+    });
+  }
+
+  function setBusy(id, busy, label) {
+    var btn = $(id);
+    btn.disabled = !!busy;
+    if (label) btn.textContent = label;
+  }
+
+  function testConnection() {
+    saveServerUrl();
+    setBusy('testBtn', true, 'Menghubungi…');
+    showMsg('loginMsg', '', '');
+    return api('/health').then(function (data) {
+      var notes = [];
+      if (!data.adminConfigured) notes.push('login admin belum diaktifkan di server (ADMIN_PASSWORD belum diisi)');
+      if (!data.aiConfigured) notes.push('AI upstream belum dikonfigurasi di server (RANGGACODE_API_KEY belum diisi)');
+      showMsg('loginMsg',
+        'Koneksi berhasil. Server PUN Cloud online.' +
+        (notes.length ? '\nCatatan: ' + notes.join('; ') + '.' : ' Admin dan AI sudah terkonfigurasi.'),
+        notes.length ? 'info' : 'ok');
+    }).catch(function (err) {
+      showMsg('loginMsg', err.message, 'err');
+    }).then(function () {
+      setBusy('testBtn', false, 'Tes Koneksi');
+    });
+  }
+
+  function login() {
+    saveServerUrl();
+    var username = $('adminUsername').value.trim();
+    var password = $('adminPassword').value;
+    if (!username) { showMsg('loginMsg', 'Username admin masih kosong.', 'err'); return Promise.resolve(); }
+    if (!password) { showMsg('loginMsg', 'Password admin masih kosong.', 'err'); return Promise.resolve(); }
+    setBusy('loginBtn', true, 'Login…');
+    showMsg('loginMsg', '', '');
+    return api('/api/admin/login', {
+      method: 'POST',
+      body: { username: username, password: password }
+    }).then(function (data) {
+      state.token = data.token || '';
+      storage.set(LS_TOKEN, state.token);
+      $('adminPassword').value = '';
+      showDashboard();
+      return loadAll();
+    }).catch(function (err) {
+      showMsg('loginMsg', err.message, 'err');
+    }).then(function () {
+      setBusy('loginBtn', false, 'Login');
+    });
+  }
+
+  function logout(message) {
+    state.token = '';
+    state.users = [];
+    storage.remove(LS_TOKEN);
+    $('dashboard').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');
+    if (message) showMsg('loginMsg', message, 'info');
+  }
+
+  function showDashboard() {
+    $('loginCard').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    $('serverInfo').textContent = 'Server: ' + serverBase();
+  }
+
+  function handleAuthError(err) {
+    if (err && err.status === 401) {
+      logout('Sesi admin berakhir atau token tidak valid. Silakan login lagi.');
+      return true;
+    }
+    return false;
+  }
+
+  function loadStats() {
+    return api('/api/admin/stats', { auth: true }).then(function (data) {
+      var s = data.stats || {};
+      $('stTotal').textContent = s.totalUsers;
+      $('stFree').textContent = s.freeUsers;
+      $('stPremium').textContent = s.premiumUsers;
+      $('stAi').textContent = s.aiUsageToday;
+      $('stBanned').textContent = s.bannedUsers;
+      var lim = s.freeLimit || {};
+      $('limAi').value = lim.aiPerDay;
+      $('limStorage').value = lim.storageMB;
+      $('limProjects').value = lim.maxProjects;
+      var notes = [];
+      if (!s.aiConfigured) notes.push('AI upstream belum dikonfigurasi di server (RANGGACODE_API_KEY belum diisi), endpoint AI akan menolak permintaan.');
+      showMsg('dashMsg', notes.join('\n'), notes.length ? 'info' : '');
+    });
+  }
+
+  function userCard(user) {
+    var limitText = user.aiLimitPerDay === null || user.aiLimitPerDay === undefined
+      ? 'tanpa batas' : user.aiLimitPerDay + ' / hari';
+    var remaining = user.aiRemainingToday === null || user.aiRemainingToday === undefined
+      ? '∞' : user.aiRemainingToday;
+    var overrideValue = user.limitOverride === null || user.limitOverride === undefined
+      ? '' : user.limitOverride;
+    return '' +
+      '<div class="user" data-user-id="' + esc(user.id) + '">' +
+        '<div class="top"><span class="name">' + esc(user.username) + '</span>' +
+          '<span class="badge' + (user.plan === 'premium' ? ' premium' : '') + '">' +
+            esc(user.plan === 'premium' ? 'PREMIUM' : 'FREE') + '</span>' +
+          (user.banned ? '<span class="badge banned">DIBLOKIR</span>' : '') +
+        '</div>' +
+        '<div class="meta">AI hari ini: <b>' + esc(user.aiUsedToday) + '</b> terpakai • limit ' +
+          esc(limitText) + ' • sisa ' + esc(remaining) +
+          (user.createdAt ? '<br />Terdaftar: ' + esc(String(user.createdAt).slice(0, 10)) : '') +
+        '</div>' +
+        '<div class="grid">' +
+          '<div><label>Plan</label>' +
+            '<select class="u-plan">' +
+              '<option value="free"' + (user.plan !== 'premium' ? ' selected' : '') + '>Free</option>' +
+              '<option value="premium"' + (user.plan === 'premium' ? ' selected' : '') + '>Premium</option>' +
+            '</select></div>' +
+          '<div><label>Limit AI khusus / hari (kosong = ikut aturan)</label>' +
+            '<input class="u-override" type="number" min="0" step="1" inputmode="numeric" ' +
+              'placeholder="Ikut limit global" value="' + esc(overrideValue) + '" /></div>' +
+        '</div>' +
+        '<div style="height:12px"></div>' +
+        '<div class="row">' +
+          '<button type="button" class="small primary u-save">Simpan User</button>' +
+          '<button type="button" class="small u-reset">Reset Pemakaian</button>' +
+          '<button type="button" class="small ' + (user.banned ? '' : 'danger') + ' u-ban">' +
+            (user.banned ? 'Buka Blokir' : 'Blokir User') + '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function bindUserCards() {
+    var cards = document.querySelectorAll('.user[data-user-id]');
+    Array.prototype.forEach.call(cards, function (card) {
+      var id = card.getAttribute('data-user-id');
+      card.querySelector('.u-save').addEventListener('click', function () {
+        var plan = card.querySelector('.u-plan').value;
+        var raw = card.querySelector('.u-override').value.trim();
+        var override = raw === '' ? null : Number(raw);
+        if (override !== null && (!Number.isInteger(override) || override < 0)) {
+          showMsg('userMsg', 'Limit khusus harus bilangan bulat 0 atau lebih, atau kosongkan.', 'err');
+          return;
+        }
+        patchUser(id, { plan: plan, limitOverride: override }, 'Perubahan user tersimpan.');
+      });
+      card.querySelector('.u-reset').addEventListener('click', function () {
+        api('/api/admin/users/' + encodeURIComponent(id) + '/reset-usage', {
+          method: 'POST', auth: true, body: {}
+        }).then(function () {
+          showMsg('userMsg', 'Pemakaian AI hari ini sudah direset.', 'ok');
+          return loadAll(false);
+        }).catch(function (err) {
+          if (!handleAuthError(err)) showMsg('userMsg', err.message, 'err');
+        });
+      });
+      card.querySelector('.u-ban').addEventListener('click', function () {
+        var user = state.users.filter(function (u) { return u.id === id; })[0];
+        var nextBanned = !(user && user.banned);
+        patchUser(id, { banned: nextBanned },
+          nextBanned ? 'User diblokir.' : 'Blokir user dibuka.');
+      });
+    });
+  }
+
+  function patchUser(id, body, successText) {
+    return api('/api/admin/users/' + encodeURIComponent(id), {
+      method: 'PATCH', auth: true, body: body
+    }).then(function () {
+      showMsg('userMsg', successText, 'ok');
+      return loadAll(false);
+    }).catch(function (err) {
+      if (!handleAuthError(err)) showMsg('userMsg', err.message, 'err');
+    });
+  }
+
+  function loadUsers() {
+    var q = $('searchUser').value.trim();
+    var path = '/api/admin/users' + (q ? '?q=' + encodeURIComponent(q) : '');
+    return api(path, { auth: true }).then(function (data) {
+      state.users = data.users || [];
+      if (!state.users.length) {
+        $('userList').innerHTML =
+          '<p class="hint" style="margin:0">Belum ada user' +
+          (q ? ' yang cocok dengan pencarian “' + esc(q) + '”' : '') +
+          '. User akan muncul di sini setelah mendaftar lewat aplikasi.</p>';
+        return;
+      }
+      $('userList').innerHTML = state.users.map(userCard).join('');
+      bindUserCards();
+    });
+  }
+
+  function loadAll(showErrors) {
+    return loadStats().then(loadUsers).catch(function (err) {
+      if (handleAuthError(err)) return;
+      if (showErrors !== false) showMsg('dashMsg', err.message, 'err');
+      else showMsg('userMsg', err.message, 'err');
+    });
+  }
+
+  function saveLimit() {
+    var body = {
+      aiPerDay: Number($('limAi').value),
+      storageMB: Number($('limStorage').value),
+      maxProjects: Number($('limProjects').value)
+    };
+    if (!Number.isInteger(body.aiPerDay) || body.aiPerDay < 0 ||
+        !Number.isInteger(body.storageMB) || body.storageMB < 1 ||
+        !Number.isInteger(body.maxProjects) || body.maxProjects < 0) {
+      showMsg('limitMsg', 'Isi limit dengan bilangan bulat yang benar: AI per hari ≥ 0, storage ≥ 1 MB, maks proyek ≥ 0.', 'err');
+      return Promise.resolve();
+    }
+    setBusy('saveLimitBtn', true, 'Menyimpan…');
+    return api('/api/admin/settings/free-limit', {
+      method: 'PATCH', auth: true, body: body
+    }).then(function (data) {
+      var lim = data.freeLimit || body;
+      showMsg('limitMsg',
+        'Limit user free tersimpan: AI ' + lim.aiPerDay + '/hari, storage ' +
+        lim.storageMB + ' MB, maks ' + lim.maxProjects + ' proyek.', 'ok');
+      return loadAll(false);
+    }).catch(function (err) {
+      if (!handleAuthError(err)) showMsg('limitMsg', err.message, 'err');
+    }).then(function () {
+      setBusy('saveLimitBtn', false, 'Simpan Limit Free');
+    });
+  }
+
+  function init() {
+    var savedUrl = storage.get(LS_URL);
+    var savedToken = storage.get(LS_TOKEN);
+    if (!savedUrl && /^https?:$/.test(window.location.protocol)) {
+      savedUrl = window.location.origin;
+    }
+    $('serverUrl').value = savedUrl;
+    $('testBtn').addEventListener('click', testConnection);
+    $('loginBtn').addEventListener('click', login);
+    $('adminPassword').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') login();
+    });
+    $('logoutBtn').addEventListener('click', function () { logout('Kamu sudah logout.'); });
+    $('refreshBtn').addEventListener('click', function () { loadAll(true); });
+    $('saveLimitBtn').addEventListener('click', saveLimit);
+    $('searchBtn').addEventListener('click', function () {
+      loadUsers().catch(function (err) {
+        if (!handleAuthError(err)) showMsg('userMsg', err.message, 'err');
+      });
+    });
+    $('searchUser').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') $('searchBtn').click();
+    });
+    if (savedToken && savedUrl) {
+      state.token = savedToken;
+      showDashboard();
+      loadAll(true);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
