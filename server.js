@@ -18,7 +18,7 @@ const crypto = require('crypto');
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || 'punnkocak').trim();
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'punnaja';
 const RANGGACODE_API_KEY = process.env.RANGGACODE_API_KEY || '';
 const RANGGACODE_BASE_URL =
   process.env.RANGGACODE_BASE_URL || 'https://api.ranggacode.my.id/api/ai/algolia';
